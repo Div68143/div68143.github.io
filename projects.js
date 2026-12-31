@@ -227,14 +227,3 @@ $("nav").onclick = () => {
   $("nav").classList.remove("open");
   $("#menu").setAttribute("aria-expanded", "false");
 };
-const observer = new IntersectionObserver((entries) =>
-  entries.forEach((e) => {
-    if (e.isIntersecting) {
-      e.target.classList.add("enter");
-      observer.unobserve(e.target);
-    }
-  }),
-);
-document
-  .querySelectorAll(".block,.entry")
-  .forEach((el) => observer.observe(el));

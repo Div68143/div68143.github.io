@@ -182,13 +182,6 @@ small {
   box-shadow: 0 0 12px #ff3528;
   margin-right: 6px;
 }
-.hud button {
-  background: #09090ba3;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-}
 .block {
   padding: 100px 0;
   border-bottom: 1px solid var(--line);
@@ -380,12 +373,6 @@ body:has(dialog[open]) {
     transform: translateY(-10px) scale(1.04);
   }
 }
-.enter {
-  animation: rise 0.65s both;
-}
-.paused h1 em, .paused .art svg g {
-  animation-play-state: paused !important;
-}
 @media (max-width: 850px) {
   nav {
     display: none;
@@ -561,8 +548,6 @@ h1 em{color:var(--accent)}
 .entry:hover h3{color:var(--accent)}
 .detail h3{line-height:1.08;letter-spacing:-.05em}
 .art svg,.detail h3{animation:rise .45s both}
-.enter h2{animation:cut .85s both;transform-origin:left}
-.paused *{animation-play-state:paused!important}
 @media(max-width:960px){.rail{display:none}.portrait{left:68%;height:min(80%,62vw);top:15%}.stage{padding-top:16%}}
 @media(max-width:700px){
 .hero{height:clamp(715px,calc(100svh - 64px),890px)}
@@ -573,4 +558,35 @@ h1{font-size:clamp(62px,14vw,82px)}h1 br{display:none}h1 br:after{content:' '}
 .hero p br{display:block}.hero p{max-width:none;font-size:14px}.hud a{display:none}
 }
 @media(max-width:520px){h1 br{display:block}.resume{margin-left:10px}.primary{padding-inline:14px}}
-.hud button{font-size:12px}.hero .copy{max-width:100%}@media(min-width:961px){.stage{padding-top:min(10vw,125px)}}
+.hero .copy{max-width:100%}@media(min-width:961px){.stage{padding-top:min(10vw,125px)}}
+
+/* Body-level particles stay in view through the footer. */
+body > canvas{position:fixed;z-index:3}
+header:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0))}
+@keyframes sheen{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes breathe{50%{scale:1.035}}
+@keyframes nudge{50%{translate:0 5px}}
+@keyframes edge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes approach{from{opacity:.2;transform:translateY(32px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes drift{from{translate:0 12%}to{translate:0 -12%}}
+@media(prefers-reduced-motion:no-preference){
+  .hero:not(.in-view) :is(.poster div,.portrait,.copy>*,.rail){animation:none}
+  .poster div{background-image:linear-gradient(110deg,transparent 36%,#ffaaa57a 49%,transparent 62%),linear-gradient(#ff3425 20%,#ce100a 58%,#56090700 100%);background-size:300% 100%,100% 100%;animation:cut .9s both,sheen 5s ease-in-out infinite alternate}
+  .portrait{animation:rise .85s .08s both,breathe 7s ease-in-out infinite;transform-origin:50% 85%}
+  .hud a{animation:nudge 2s ease-in-out infinite}
+  .block h2.in-view{animation:cut .75s both;transform-origin:left}
+  .entry{position:relative}
+  .entry.in-view:before{content:"";position:absolute;top:-1px;width:100%;height:1px;background:linear-gradient(90deg,var(--accent),transparent 80%);transform-origin:left;animation:edge 1.15s both}
+  .tags.in-view span,.tabs.in-view button,.links.in-view a{animation:rise .5s both}
+  :is(.tags,.tabs,.links).in-view>:nth-child(2){animation-delay:.06s}
+  :is(.tags,.tabs,.links).in-view>:nth-child(3){animation-delay:.12s}
+  :is(.tags,.tabs,.links).in-view>:nth-child(4){animation-delay:.18s}
+  :is(.tags,.tabs,.links).in-view>:nth-child(n+5){animation-delay:.24s}
+  :is(.entry,#showcase,.split p).in-view{animation:approach .65s both}
+  @supports (animation-timeline:view()){
+    :is(.entry,#showcase,.split p).in-view{animation:approach linear both;animation-timeline:view();animation-range:entry 0% entry 65%}
+    #showcase.in-view{animation-range:entry 0% entry 35%}
+    .art svg{animation:drift linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  }
+}
+@media(prefers-reduced-motion:reduce){body>canvas{display:none}.poster,.portrait{--shift:0px;--dy:0px;--py:0px}}
