@@ -9,7 +9,7 @@
       content="Divyansh Kumar, Incoming Data Analyst at Deloitte USI and final-year CSE student at KIIT. Explore five live projects in voice AI, computer vision and web development."
     />
     <link rel="preload" as="font" crossorigin href="sans.woff2" />
-    <link rel="stylesheet" href="site.css?v=motion4" />
+    <link rel="stylesheet" href="site.css?v=motion5" />
   </head>
   <body id="top">
     <script>
@@ -26,13 +26,24 @@
       function motionOff() {
         return motionChoice === 'pause' || (motionChoice !== 'play' && systemMotion.matches);
       }
+      // Start a fresh home-page reload at the intro. Keep deep links and history positions.
+      if (!motionOff() && !location.hash && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+        history.scrollRestoration = 'manual';
+        addEventListener('pageshow', () => requestAnimationFrame(() => {
+          history.scrollRestoration = 'auto';
+          if (scrollY > 5 && !location.hash && !motionOff()) document.getElementById('replay').click();
+        }), {once:true});
+      }
       document.documentElement.classList.toggle('still', motionOff());
       if (!location.hash && !motionOff()) {
         document.body.classList.add('loading');
-        setTimeout(() => document.body.classList.remove('loading'), 7000);
+        setTimeout(() => { if (!document.body.classList.contains('building')) document.body.classList.remove('loading'); }, 7000);
       }
     </script>
-    <button type="button" id="motion" hidden>Play animations</button>
+    <div class="playback">
+      <button type="button" id="replay" hidden>↻ Replay intro</button>
+      <button type="button" id="motion" hidden>Play animations</button>
+    </div>
     <canvas aria-hidden="true"></canvas>
     <header>
       <div class="wrap row">
@@ -196,8 +207,8 @@
       <div id="screen"></div>
     </dialog>
     
-    <script src="motion.js?v=motion4"></script>
+    <script src="motion.js?v=motion5"></script>
     <script defer src="previews.js?v=assemble3"></script>
-    <script defer src="projects.js?v=motion4"></script>
+    <script defer src="projects.js?v=motion5"></script>
   </body>
 </html>

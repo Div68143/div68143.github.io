@@ -16,7 +16,7 @@ const $ = q => document.querySelector(q);
   }));
   const nodes = all('header .row> :is(a,button),nav a,.copy>*,.rail>*,.hud>*,.portrait');
   const reveals = new Map();
-  let start, width, height, running, x=0, target=0, last=0, previous=-1;
+  let elapsed=0, tick=null, width, height, running, x=0, target=0, last=0, previous=-1;
   function resize(){
     width=innerWidth; height=innerHeight;
     const d=Math.min(devicePixelRatio,2);
@@ -34,7 +34,7 @@ const $ = q => document.querySelector(q);
   function begin(manual=false){
     finish();
     if(motionOff() || (!manual && (scrollY>5 || (location.hash && location.hash!=='#top')))) return;
-    running=true; start=performance.now();
+    running=true; elapsed=0; tick=null;
     body.classList.add('loading','building');
     nodes.forEach(el=>el.style.clipPath='inset(0 100% 0 0)');
   }
@@ -130,7 +130,11 @@ const $ = q => document.querySelector(q);
     x+=(target-x)*.08;
     hero.style.setProperty('--shift',x+'px');
     ctx.clearRect(0,0,width,height);
-    const t=(now-start)/1000;
+    // Only advance the intro on painted frames, never by the time spent in a frozen tab.
+    if(document.hidden){tick=null;return}
+    if(running && tick!==null)elapsed+=Math.max(0,Math.min(100,now-tick));
+    tick=now;
+    const t=elapsed/1000;
     if(running) assemble(t);
     if(!running || t>3.8){
       points.slice(0,width<600?8:22).forEach(({x,y,k,a})=>{
@@ -164,6 +168,7 @@ const $ = q => document.querySelector(q);
     reveals.clear();
     const off=motionOff();
     document.documentElement.classList.toggle('still',off);
+    $('#replay').hidden=off;
     control.hidden=false;
     control.textContent=off?'▶  Play animations':'Ⅱ';
     control.title=off?'Play animations':'Pause animations';
@@ -183,10 +188,13 @@ const $ = q => document.querySelector(q);
     try{localStorage.setItem('portfolio.motion',motionChoice)}catch{}
     syncMotion(true);
   };
+  $('#replay').onclick=()=>syncMotion(true);
   resize();syncMotion();
   addEventListener('resize',resize);
   addEventListener('pointermove',e=>target=(e.clientX/width-.5)*24);
-  for(const event of ['pointerdown','keydown','wheel'])addEventListener(event,()=>{if(running)finish()},{passive:true});
+  addEventListener('keydown',e=>{if(running && e.key==='Escape')finish()});
+  addEventListener('click',e=>{if(running && e.target.closest('a, #menu'))finish()},true);
+  document.addEventListener('visibilitychange',()=>{tick=null});
   addEventListener('pageshow',e=>{if(e.persisted)begin()});
   systemMotion.addEventListener('change',()=>{if(!motionChoice)syncMotion()});
   all('.rail a').forEach((a,i)=>a.onclick=()=>select(i));
