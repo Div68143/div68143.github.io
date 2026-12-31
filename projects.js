@@ -179,6 +179,12 @@ function select(i) {
   [...tabs.children].forEach((b, k) =>
     b.setAttribute("aria-pressed", k === index),
   );
+  const active=tabs.children[index];
+  if(active.offsetLeft-tabs.children[0].offsetLeft < tabs.scrollLeft ||
+     active.offsetLeft-tabs.children[0].offsetLeft+active.offsetWidth > tabs.scrollLeft+tabs.clientWidth+1){
+    tabs.scrollTo({left:active.offsetLeft-tabs.children[0].offsetLeft,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
   $(".art").style.setProperty("--glow", color + "33");
   $(".art").innerHTML = illustration(index, color);
   $(".detail").innerHTML =
@@ -212,7 +218,8 @@ function select(i) {
 }
 projects.forEach(([name], i) => {
   let b = document.createElement("button");
-  b.textContent = name;
+  if(typeof previews==="undefined") b.textContent=name;
+  else b.innerHTML = '<img alt="" src="'+previews[i]+'"><b>0'+(i+1)+'</b>'+name;
   b.onclick = () => select(i);
   tabs.append(b);
 });
