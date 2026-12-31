@@ -9,10 +9,30 @@
       content="Divyansh Kumar, Incoming Data Analyst at Deloitte USI and final-year CSE student at KIIT. Explore five live projects in voice AI, computer vision and web development."
     />
     <link rel="preload" as="font" crossorigin href="sans.woff2" />
-    <link rel="stylesheet" href="site.css?v=assemble3" />
+    <link rel="stylesheet" href="site.css?v=motion4" />
   </head>
   <body id="top">
-    <script>if(!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches){document.body.classList.add("loading"); setTimeout(()=>document.body.classList.remove("loading"),7000)}</script>
+    <script>
+      const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let motionChoice = null;
+      try { motionChoice = localStorage.getItem('portfolio.motion'); } catch {}
+      const pageURL = new URL(location.href);
+      if (pageURL.searchParams.get('motion') === 'play') {
+        motionChoice = 'play';
+        try { localStorage.setItem('portfolio.motion', motionChoice); } catch {}
+        pageURL.searchParams.delete('motion');
+        try { history.replaceState(history.state, '', pageURL); } catch {}
+      }
+      function motionOff() {
+        return motionChoice === 'pause' || (motionChoice !== 'play' && systemMotion.matches);
+      }
+      document.documentElement.classList.toggle('still', motionOff());
+      if (!location.hash && !motionOff()) {
+        document.body.classList.add('loading');
+        setTimeout(() => document.body.classList.remove('loading'), 7000);
+      }
+    </script>
+    <button type="button" id="motion" hidden>Play animations</button>
     <canvas aria-hidden="true"></canvas>
     <header>
       <div class="wrap row">
@@ -176,9 +196,8 @@
       <div id="screen"></div>
     </dialog>
     
-    <script src="motion.js?v=assemble3"></script>
+    <script src="motion.js?v=motion4"></script>
     <script defer src="previews.js?v=assemble3"></script>
-    <script defer src="projects.js?v=assemble3"></script>
+    <script defer src="projects.js?v=motion4"></script>
   </body>
 </html>
-

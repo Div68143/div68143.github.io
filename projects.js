@@ -183,7 +183,7 @@ function select(i) {
   if(active.offsetLeft-tabs.children[0].offsetLeft < tabs.scrollLeft ||
      active.offsetLeft-tabs.children[0].offsetLeft+active.offsetWidth > tabs.scrollLeft+tabs.clientWidth+1){
     tabs.scrollTo({left:active.offsetLeft-tabs.children[0].offsetLeft,
-      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      behavior:motionOff()?'instant':'smooth'});
   }
   $(".art").style.setProperty("--glow", color + "33");
   $(".art").innerHTML = illustration(index, color);

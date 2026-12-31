@@ -4,7 +4,8 @@ const $ = q => document.querySelector(q);
 (() => {
   const hero = $('.hero'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const body = document.body, portrait = $('.portrait');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const control = $('#motion');
+  let frameID;
   const all = q => [...document.querySelectorAll(q)];
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => .5 - .5 * Math.cos(PI * clamp(x));
@@ -30,9 +31,9 @@ const $ = q => document.querySelector(q);
     nodes.forEach(el=>el.style.removeProperty('clip-path'));
     ctx.clearRect(0,0,width,height);
   }
-  function begin(){
+  function begin(manual=false){
     finish();
-    if(reduced.matches || scrollY>5 || (location.hash && location.hash!=='#top')) return;
+    if(motionOff() || (!manual && (scrollY>5 || (location.hash && location.hash!=='#top')))) return;
     running=true; start=performance.now();
     body.classList.add('loading','building');
     nodes.forEach(el=>el.style.clipPath='inset(0 100% 0 0)');
@@ -114,8 +115,8 @@ const $ = q => document.querySelector(q);
     if(t>6.7)finish();
   }
   function frame(now){
-    if(reduced.matches)return;
-    requestAnimationFrame(frame);
+    if(motionOff())return;
+    frameID=requestAnimationFrame(frame);
     if(!running && !reveals.size && now-last<32 && previous===scrollY)return;
     last=now;
     if(scrollY!==previous){
@@ -157,12 +158,37 @@ const $ = q => document.querySelector(q);
     }
     ctx.restore();
   }
-  resize();begin();requestAnimationFrame(frame);
+  function syncMotion(manual=false){
+    cancelAnimationFrame(frameID);
+    finish();
+    reveals.clear();
+    const off=motionOff();
+    document.documentElement.classList.toggle('still',off);
+    control.hidden=false;
+    control.textContent=off?'▶  Play animations':'Ⅱ';
+    control.title=off?'Play animations':'Pause animations';
+    control.setAttribute('aria-label',control.title);
+    for(const key of ['--shift','--dy','--py'])hero.style.removeProperty(key);
+    previous=-1;
+    if(off)return;
+    if(manual){
+      window.scrollTo({top:0,behavior:'instant'});
+      if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);
+    }
+    begin(manual);
+    frameID=requestAnimationFrame(frame);
+  }
+  control.onclick=()=>{
+    motionChoice=motionOff()?'play':'pause';
+    try{localStorage.setItem('portfolio.motion',motionChoice)}catch{}
+    syncMotion(true);
+  };
+  resize();syncMotion();
   addEventListener('resize',resize);
   addEventListener('pointermove',e=>target=(e.clientX/width-.5)*24);
   for(const event of ['pointerdown','keydown','wheel'])addEventListener(event,()=>{if(running)finish()},{passive:true});
   addEventListener('pageshow',e=>{if(e.persisted)begin()});
-  reduced.addEventListener('change',()=>{finish();reveals.clear();if(!reduced.matches)requestAnimationFrame(frame)});
+  systemMotion.addEventListener('change',()=>{if(!motionChoice)syncMotion()});
   all('.rail a').forEach((a,i)=>a.onclick=()=>select(i));
   const observer=new IntersectionObserver(entries=>{
     for(const e of entries){
@@ -172,7 +198,7 @@ const $ = q => document.querySelector(q);
         if(!e.isIntersecting)hero.classList.remove('finished');
         continue;
       }
-      if(e.isIntersecting && !reduced.matches)reveals.set(el,performance.now()+(el.matches('.tabs button') && width>780?[...el.parentElement.children].indexOf(el)%3*240:0));
+      if(e.isIntersecting && !motionOff())reveals.set(el,performance.now()+(el.matches('.tabs button') && width>780?[...el.parentElement.children].indexOf(el)%3*240:0));
       else reveals.delete(el);
     }
   },{rootMargin:'-65px 0px 0px'});
